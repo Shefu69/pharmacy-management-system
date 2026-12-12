@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Reports{% endblock %}
+{% block content %}
+<div class="page-head"><h1>📊 Reports</h1></div>
+
+<form class="search-row" method="get" style="align-items:flex-end">
+  <div style="max-width:200px"><label>From</label><input type="date" name="start" value="{{ start }}"></div>
+  <div style="max-width:200px"><label>To</label><input type="date" name="end" value="{{ end }}"></div>
+  <button class="btn" type="submit">Filter</button>
+</form>
+
+<div class="stats" style="grid-template-columns:repeat(3,1fr)">
+  <div class="stat green"><div class="lbl">Total Sales</div><div class="val">৳ {{ summary.total|money }}</div></div>
+  <div class="stat blue"><div class="lbl">Bills Generated</div><div class="val">{{ summary.bills }}</div></div>
+  <div class="stat purple"><div class="lbl">Total Purchases</div><div class="val">৳ {{ purchase_total|money }}</div></div>
+</div>
+
+<div class="grid-2" style="grid-template-columns:1fr 1fr">
+  <div class="card table-wrap">
+    <h3>Daily Sales</h3>
+    <table>
+      <thead><tr><th>Date</th><th>Bills</th><th>Total (৳)</th></tr></thead>
+      <tbody>
+      {% for d in daily %}
+        <tr><td>{{ d.d.strftime('%d-%m-%Y') }}</td><td>{{ d.bills }}</td><td>{{ d.total|money }}</td></tr>
+      {% else %}<tr><td colspan="3" class="empty">No data available.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="card table-wrap">
+    <h3>Top Selling Medicines</h3>
+    <table>
+      <thead><tr><th>Medicine</th><th>Qty Sold</th><th>Total (৳)</th></tr></thead>
+      <tbody>
+      {% for t in top %}
+        <tr><td>{{ t.name }}</td><td>{{ t.qty }}</td><td>{{ t.total|money }}</td></tr>
+      {% else %}<tr><td colspan="3" class="empty">No data available.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

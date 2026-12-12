@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Inventory Management{% endblock %}
+{% block content %}
+<div class="page-head"><h1>📦 Inventory Management</h1></div>
+
+<div class="alerts">
+  <div class="alert-box red"><div class="big">⚠️</div><div>Low Stock Items<span>{{ low }} Medicines</span></div></div>
+  <div class="alert-box yellow"><div class="big">📅</div><div>Expired Soon<span>{{ expiring }} Medicines</span></div></div>
+</div>
+
+<div class="card table-wrap">
+  <table>
+    <thead><tr><th>#</th><th>Medicine Name</th><th>Stock</th><th>Expiry Date</th><th>Status</th></tr></thead>
+    <tbody>
+    {% for m in items %}
+      <tr>
+        <td>{{ loop.index }}</td>
+        <td>{{ m.name }}</td>
+        <td>{{ m.stock }}</td>
+        <td>{{ m.expiry_date.strftime('%d-%m-%Y') if m.expiry_date else '-' }}</td>
+        <td><span class="badge {{ m.badge }}">{{ m.status }}</span></td>
+      </tr>
+    {% else %}
+      <tr><td colspan="5" class="empty">No medicines in inventory.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

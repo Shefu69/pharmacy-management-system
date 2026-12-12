@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}Sales & Billing{% endblock %}
+{% block content %}
+<div class="page-head"><h1>🛒 Sales &amp; Billing</h1></div>
+
+<div class="sales-grid">
+  <div class="card">
+    <div class="field">
+      <label>Select Medicine:</label>
+      <select id="medSelect">
+        {% for m in meds %}
+          <option value="{{ m.id }}" data-name="{{ m.name }}" data-price="{{ m.price }}" data-stock="{{ m.stock }}">{{ m.name }} (stock: {{ m.stock }})</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field"><label>Quantity:</label><input type="number" id="qty" min="1" value="1"></div>
+    <button class="btn block" id="addBtn" {% if not meds %}disabled{% endif %}>Add to Bill</button>
+  </div>
+
+  <div class="card">
+    <h3>Current Bill</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Medicine</th><th>Qty</th><th>Price</th><th>Total</th><th></th></tr></thead>
+        <tbody id="billBody"><tr><td colspan="5" class="empty">No items in bill.
+        </td></tr></tbody>
+      </table>
+    </div>
+    <div class="total-row"><span>Total:</span><span class="amt">৳ <span id="grand">0.00</span></span></div>
+    <div class="bill-actions">
+      <button class="btn gray" id="clearBtn">Clear</button>
+      <button class="btn" id="genBtn">Generate Bill</button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+let bill = [];
+const body = document.getElementById('billBody');
+
+function render() {
+  if (!bill.length) {
+    body.innerHTML = '<tr><td colspan="5" class="empty">Empty bill</td></tr>';
+    grand.textContent = '0.00';
+    return;
+  }
+  let sum = 0;
+  body.innerHTML = bill.map((b, i) => {
+    const t = b.price * b.qty; sum += t;
+    return `<tr><td>${b.name}</td><td>${b.qty}</td><td>${b.price.toFixed(2)}</td><td>${t.toFixed(2)}</td>
+            <td><button class="icon-btn del" onclick="removeItem(${i})">✕</button></td></tr>`;
+  }).join('');
+  grand.textContent = sum.toFixed(2);
+}
+
+function removeItem(i) { bill.splice(i, 1); render(); }
+
+addBtn.onclick = () => {
+  const opt = medSelect.selectedOptions[0];
+  if (!opt) return;
+  const qtyVal = parseInt(qty.value);
+  const stock = parseInt(opt.dataset.stock);
+  if (!qtyVal || qtyVal < 1) return alert('require valid quantity');
+  const id = parseInt(opt.value);
+  const existing = bill.find(b => b.id === id);
+  const newQty = (existing ? existing.qty : 0) + qtyVal;
+  if (newQty > stock) return alert('stock of ' + stock + ' units available!');
+  if (existing) existing.qty = newQty;
+  else bill.push({ id, name: opt.dataset.name, price: parseFloat(opt.dataset.price), qty: qtyVal });
+  qty.value = 1;
+  render();
+};
+
+clearBtn.onclick = () => { bill = []; render(); };
+
+genBtn.onclick = async () => {
+  if (!bill.length) return alert('Add medicines to the bill first.');
+  genBtn.disabled = true;
+  const res = await fetch('{{ url_for("generate_bill") }}', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ items: bill.map(b => ({ id: b.id, qty: b.qty })) })
+  });
+  const data = await res.json();
+  if (data.ok) location.href = data.url;
+  else { alert(data.error || 'An error occurred'); genBtn.disabled = false; }
+};
+</script>
+{% endblock %}

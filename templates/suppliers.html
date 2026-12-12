@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Supplier Management{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>👥 Supplier Management</h1>
+  <button class="btn" onclick="newSup()">+ Add Supplier</button>
+</div>
+
+<form class="search-row" method="get">
+  <input name="q" value="{{ q }}" placeholder="🔍  Search supplier...">
+  <button class="btn" type="submit">Search</button>
+</form>
+
+<div class="card table-wrap">
+  <table>
+    <thead><tr><th>#</th><th>Supplier Name</th><th>Contact</th><th>Email</th><th>Action</th></tr></thead>
+    <tbody>
+    {% for s in items %}
+      <tr>
+        <td>{{ loop.index }}</td>
+        <td>{{ s.name }}</td>
+        <td>{{ s.contact }}</td>
+        <td style="color:#1d3a8a">{{ s.email }}</td>
+        <td class="actions">
+          <button class="icon-btn edit" title="Edit"
+            data-s='{{ {"id":s.id,"name":s.name,"contact":s.contact or "","email":s.email or ""}|tojson|forceescape }}'
+            onclick="editSup(this)">✏️</button>
+          <form method="post" action="{{ url_for('supplier_delete', sid=s.id) }}" data-confirm="'{{ s.name }}' should be deleted?">
+            <button class="icon-btn del" title="Delete">🗑️</button>
+          </form>
+        </td>
+      </tr>
+    {% else %}
+      <tr><td colspan="5" class="empty">No suppliers found.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="modal" id="supModal">
+  <form class="modal-box" method="post" action="{{ url_for('supplier_save') }}">
+    <h3 id="supTitle">Add Supplier</h3>
+    <input type="hidden" name="id" id="s_id">
+    <div class="field"><label>Supplier Name</label><input name="name" id="s_name" required></div>
+    <div class="field"><label>Contact</label><input name="contact" id="s_contact"></div>
+    <div class="field"><label>Email</label><input type="email" name="email" id="s_email"></div>
+    <div class="modal-actions">
+      <button type="button" class="btn gray" onclick="closeModal('supModal')">Cancel</button>
+      <button class="btn">Save</button>
+    </div>
+  </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function fillS(d) { s_id.value = d.id || ''; s_name.value = d.name || ''; s_contact.value = d.contact || ''; s_email.value = d.email || ''; }
+function newSup() { supTitle.textContent = 'Add Supplier'; fillS({}); openModal('supModal'); }
+function editSup(b) { supTitle.textContent = 'Edit Supplier'; fillS(JSON.parse(b.dataset.s)); openModal('supModal'); }
+</script>
+{% endblock %}

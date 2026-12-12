@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Invoice #{{ sale.id }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<div class="invoice-wrap">
+  <h2>💊 Pharmacy Management</h2>
+  <p class="invoice-meta">Invoice #{{ sale.id }} &nbsp;|&nbsp; {{ sale.sale_date.strftime('%d-%m-%Y %I:%M %p') }}</p>
+  <table>
+    <thead><tr><th>Medicine</th><th>Qty</th><th>Price</th><th>Total</th></tr></thead>
+    <tbody>
+    {% for l in lines %}
+      <tr><td>{{ l.name }}</td><td>{{ l.quantity }}</td><td>{{ l.price|money }}</td><td>{{ l.total|money }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <div class="total-row"><span>Total:</span><span class="amt">৳ {{ sale.total|money }}</span></div>
+  <p style="text-align:center;color:var(--muted);margin-top:14px">Thank you! Please come again.</p>
+  <div class="bill-actions no-print">
+    <a class="btn gray" href="{{ url_for('sales') }}">← New Sale</a>
+    <button class="btn" onclick="window.print()">🖨️ Print</button>
+  </div>
+</div>
+</body>
+</html>

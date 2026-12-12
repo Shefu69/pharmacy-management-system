@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Dashboard</h1></div>
+
+<div class="stats">
+  <div class="stat blue"><div class="si">💊</div><div class="lbl">Total Medicines</div><div class="val">{{ total_medicines }}</div></div>
+  <div class="stat green"><div class="si">🛒</div><div class="lbl">Total Sales</div><div class="val">৳ {{ total_sales|money }}</div></div>
+  <div class="stat orange"><div class="si">⚠️</div><div class="lbl">Low Stock</div><div class="val">{{ low_stock }}</div></div>
+  <div class="stat purple"><div class="si">👥</div><div class="lbl">Total Suppliers</div><div class="val">{{ total_suppliers }}</div></div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <h3>Sales Overview</h3>
+    {% if chart.labels %}
+      <canvas id="salesChart" height="150"></canvas>
+    {% else %}
+      <p class="empty">No sales data available.</p>
+    {% endif %}
+  </div>
+  <div class="card">
+    <h3>Recent Activities</h3>
+    {% for a in activities %}
+      <div class="activity">
+        <div>{{ {'sale':'🔧','medicine':'💊','purchase':'🛒'}.get(a.kind,'📌') }}</div>
+        <div>{{ a.message }}<small>{{ a.ago }}</small></div>
+      </div>
+    {% else %}
+      <p class="empty">No activities to display.</p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{% if chart.labels %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+<script>
+  const ctx = document.getElementById('salesChart');
+  new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: {{ chart.labels|tojson }},
+      datasets: [{
+        data: {{ chart.points|tojson }},
+        borderColor: '#3b82f6', backgroundColor: 'rgba(59,130,246,.12)',
+        fill: true, tension: .35, pointRadius: 4, pointBackgroundColor: '#3b82f6'
+      }]
+    },
+    options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+  });
+</script>
+{% endif %}
+{% endblock %}
